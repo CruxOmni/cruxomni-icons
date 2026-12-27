@@ -42,4 +42,11 @@ for ident, name in (('cruxomni', 'CruxOmni'), ('cruxmail', 'CruxMail')):
         for i in json.loads(p.read_text()).get('images', []): ok((p.parent / i['filename']).exists(), f'{p.parent.name}: missing {i["filename"]}')
 a, b = [[re.findall(r' d="([^"]+)"', (REPO / f'{k}/svg/{k}-emblem-light.svg').read_text())] for k in ('cruxomni', 'cruxmail')]
 ok(a == b, 'both brands must share one emblem')
+M = REPO / 'cruxmail'
+for f, z in {'web/notification-badge-96.png': (96, 96), 'web/pwa-monochrome-512.png': (512, 512), 'email/emblem-light.png': (48, 48), 'email/emblem-dark@2x.png': (96, 96)}.items(): ok(Image.open(M / f).size == z, f'{f} has the wrong size')
+for f in ('web/notification-badge-96.png', 'web/pwa-monochrome-512.png'):
+    im = Image.open(M / f).convert('RGBA'); ok(len({p[:3] for _, p in im.getcolors(1 << 20) if p[3] > 8}) == 1, f'{f} must be one flat colour'); ok(im.getpixel((0, 0))[3] == 0, f'{f} must be see-through')
+b = (M / 'email/sender-logo.svg').read_text(); ok('baseProfile="tiny-ps"' in b and '<title>' in b and not re.search(r'<(script|image|style|a)\b|href', b) and len(b) < 32000, 'sender-logo.svg breaks the BIMI rules')
+# the straight strokes of i and l in Mail are exactly as wide as those of Crux
+x = json.loads((REPO / 'source/mail-letters.json').read_text())['letters']['l']['outline']; w = [p[0] for c in x for p in c[1:]]; ok(max(w) - min(w) == 220, 'Mail is not at the weight of Crux')
 print(f'{done - len(bad)} of {done} checks passed'); [print('FAIL', b) for b in bad]; sys.exit(bool(bad))

@@ -1,7 +1,9 @@
-"""CruxOmni and CruxMail logos, drawn from geometry. Nothing here is traced.
+"""CruxOmni and CruxMail logos, drawn from geometry. Nothing here is traced by hand.
 Emblem: a regular hexagon (radius 600) with fixed proportions; the three inner diagonals are parallel.
-Wordmark: x-height 600, stem 220; C and O are cut from the same circle; C is cut at 30 degrees, the emblem's angle."""
-import math
+Wordmark: x-height 600, stem 220; C and O are cut from the same circle; C is cut at 30 degrees, the emblem's angle.
+The word Mail is Montserrat at the same weight."""
+import json, math
+from pathlib import Path
 T=math.tan(math.radians(30)); H=600*math.cos(math.radians(30))
 def n(v):
     s='%.2f'%v; s=s.rstrip('0').rstrip('.'); return '0' if s in('-0','') else s
@@ -86,31 +88,20 @@ def path(cmds,k,dx,dy):
     for c in cmds:
         o+=c[0]+' '.join(f'{n(p[0]*k+dx)} {n(-p[1]*k+dy)}' for p in c[1:])
     return o
-CAP=862
-def emm():
-    S2=224;W=1004;m=W/2;sl=(CAP-352)/(m-216);v=392;f=56
-    y0=CAP-(S2-216)*sl-v
-    return [('M',(0,0)),('L',(0,CAP)),('L',(216,CAP)),('L',(m,352)),('L',(W-216,CAP)),('L',(W,CAP)),('L',(W,0)),('L',(W-S2,0)),('L',(W-S2,y0)),
-      ('L',(m+f,y0-(m-f-S2)*sl)),('L',(m-f,y0-(m-f-S2)*sl)),('L',(S2,y0)),('L',(S2,0)),('Z',)]
-def ay():
-    W=652;x=W-S;b=-12;k=0.5522847498;cx,cy,rx,ry=x-107,300,107,104
-    return [('M',(x,X)),('L',(W,X)),('L',(W,0)),('L',(x,0)),('L',(x,74)),('C',(x-48,18),(x-114,b),(x-194,b)),('C',(88,b),(0,112),(0,300)),
-      ('C',(0,488),(88,TOP),(x-194,TOP)),('C',(x-114,TOP),(x-48,582),(x,526)),('Z',),
-      ('M',(cx-rx,cy)),('C',(cx-rx,cy-ry*k),(cx-rx*k,cy-ry),(cx,cy-ry)),('C',(cx+rx*k,cy-ry),(cx+rx,cy-ry*k),(cx+rx,cy)),
-      ('C',(cx+rx,cy+ry*k),(cx+rx*k,cy+ry),(cx,cy+ry)),('C',(cx-rx*k,cy+ry),(cx-rx,cy+ry*k),(cx-rx,cy)),('Z',)]
-def ell(): return [('M',(0,0)),('L',(0,CAP)),('L',(S,CAP)),('L',(S,0)),('Z',)]
-LET={'M':emm,'a':ay,'l':ell,'C':cee,'r':ar,'u':you,'x':ex,'O':ring,'m':em,'n':en,'i':eye}
+LET={'C':cee,'r':ar,'u':you,'x':ex,'O':ring,'m':em,'n':en,'i':eye}
 def layout():
     g=44
     x={};x['C']=0;x['r']=2*R*0.5+R*math.cos(math.radians(30))+30
     x['u']=x['r']+420+34;x['x']=x['u']+650+16;x['O']=x['x']+700+18;x['m']=x['O']+2*R+34
     x['n']=x['m']+996+g;x['i']=x['n']+654+g
     return x,x['i']+S+10
+# "Mail" is real Montserrat, kept as numbers in mail-letters.json, so nothing needs the font to be installed
+MAIL=json.loads(Path(__file__).with_name('mail-letters.json').read_text())['letters']
 def mail_layout():
-    x,_=layout(); x={k:x[k] for k in 'Crux'}
-    x['M']=x['x']+700+30; x['a']=x['M']+1004+34; x['i']=x['a']+652+44; x['l']=x['i']+S+44
-    return x,x['l']+S
+    x,_=layout(); x={k:x[k] for k in 'Crux'}; at=x['x']+700
+    for l,gap in zip('Mail',(30,30,42,62)): x[l]=at+gap; at=x[l]+MAIL[l]['width']
+    return x,at
 def wordmark(k=1,dx=0,dy=0,second='Omni'):
     x,w=layout() if second=='Omni' else mail_layout()
-    c=''.join(path(LET[l](),k,dx+x[l]*k,dy) for l in 'Crux'); o=''.join(path(LET[l](),k,dx+x[l]*k,dy) for l in second)
+    c=''.join(path(LET[l](),k,dx+x[l]*k,dy) for l in 'Crux'); o=''.join(path(LET[l]() if second=='Omni' else MAIL[l]['outline'],k,dx+x[l]*k,dy) for l in second)
     return c,o,w*k

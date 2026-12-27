@@ -132,6 +132,36 @@ def main(ident):
         for kind in ('light', 'dark'): write(f'{d}{asset}-{kind}.svg', svg(asset, kind))
         write(d + 'Contents.json', json.dumps({'images': [{'filename': f'{asset}-light.svg', 'idiom': 'universal'}, {**lum('dark'), 'filename': f'{asset}-dark.svg', 'idiom': 'universal'}], 'info': info, 'properties': {'preserves-vector-representation': True}}, indent=2) + '\n')
 
+def rgb(h): return {c: f'0x{h[i:i + 2]}' for c, i in (('red', 1), ('green', 3), ('blue', 5))}
+
+def mail_app():
+    """What only a mail app needs: alerts, opening screens, small pictures in emails, and the logo beside the sender's name"""
+    white, night = '#FFFFFF', T['dark']['backgrounds'][0]
+    # alerts: one flat shape, the phone or browser gives it its colour
+    png(tile('emblem-small', 'white', 96, 96, .84), 96, 'web/notification-badge-96.png')
+    png(tile('emblem', 'white', 512, 512, .72), 512, 'web/pwa-monochrome-512.png')
+    w, h, a, b = art('emblem-small'); k = 20 / 1200; t = 12 - 640 * k
+    write('android/res/drawable/ic_notification.xml', vector([('#FFFFFFFF', a + b)], 24, 24, t, t, k, 24, 24))
+    # opening screens
+    w, h, a, b = art('emblem'); k = 160 / 1200; t = 144 - 640 * k
+    for kind, folder, colour in (('light', '', white), ('dark', '-night', night)):
+        c = KINDS[kind]
+        write(f'android/res/drawable{folder}/ic_splash.xml', vector([(c[0], a), (c[1], b)], 288, 288, t, t, k, 288, 288))
+        write(f'android/res/values{folder}/splash_background.xml', f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="splash_background">{colour}</color>\n</resources>\n')
+    cat = f'ios/{NAME}.xcassets/'; info = {'author': 'xcode', 'version': 1}
+    colour = lambda h: {'color-space': 'srgb', 'components': {'alpha': '1.000', **rgb(h)}}
+    write(cat + 'LaunchBackground.colorset/Contents.json', json.dumps({'colors': [{'color': colour(white), 'idiom': 'universal'}, {'appearances': [{'appearance': 'luminosity', 'value': 'dark'}], 'color': colour(night), 'idiom': 'universal'}], 'info': info}, indent=2) + '\n')
+    write(f'{cat}{ID}-emblem-mono.imageset/emblem-mono.svg', svg('emblem', 'mono').replace('currentColor', '#000000'))
+    write(f'{cat}{ID}-emblem-mono.imageset/Contents.json', json.dumps({'images': [{'filename': 'emblem-mono.svg', 'idiom': 'universal'}], 'info': info, 'properties': {'preserves-vector-representation': True, 'template-rendering-intent': 'template'}}, indent=2) + '\n')
+    # inside emails, and the picture mail services show beside the sender's name (BIMI)
+    for kind in ('light', 'dark'):
+        for m, x in ((1, ''), (2, '@2x')): png(tile('emblem', kind, 48, 48, .96), 48 * m, f'email/emblem-{kind}{x}.png')
+    ink, acc = KINDS['light']
+    top, rest = emblem_paths(256, 256, 317)
+    write('email/sender-logo.svg', f'<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny-ps" viewBox="0 0 512 512"><title>{NAME}</title><rect width="512" height="512" fill="{white}"/><path fill="{ink}" d="{top}"/><path fill="{acc}" d="{rest}"/></svg>\n')
+
 if __name__ == '__main__':
     for ident in BRANDS:
-        main(ident); print(ident, sum(p.is_file() for p in ROOT.rglob('*')), 'files')
+        main(ident)
+        if ident == 'cruxmail': mail_app()
+        print(ident, sum(p.is_file() for p in ROOT.rglob('*')), 'files')

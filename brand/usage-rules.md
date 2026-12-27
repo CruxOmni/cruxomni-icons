@@ -12,6 +12,6 @@
 
 - Emblem: a regular hexagon, 1200 units high, in three pieces. Both gaps are 62 wide, and 96 in the small emblem. Every corner is sharp.
 - The three inner diagonals are parallel.
-- Wordmark: letters 600 high with stems of 220. C and O are cut from the same circle. M and l are 862 high.
+- Wordmark: letters 600 high with stems of 220. C and O are cut from the same circle. "Mail" is Montserrat at the same weight, with M and l 862 high.
 - Full logo: emblem 445 wide, gap 81, letters 175 high, on a sheet 740 high.
 - Two colours in every theme: the top piece and "Crux" are ink. The two lower pieces and "Omni" or "Mail" are accent.

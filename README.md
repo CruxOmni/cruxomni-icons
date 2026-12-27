@@ -44,12 +44,12 @@ They are also in `brand/themes.v1.json`, for code.
 | Folder | Holds |
 | --- | --- |
 | `svg/` | Every part in every kind |
-| `web/` | Browser tab icons, home screen icons, pictures for shared links |
-| `email/` | The logo and wordmark for email, at one and two times size |
+| `web/` | Browser tab icons, home screen icons, pictures for shared links. CruxMail also has a one-colour alert badge |
+| `email/` | The logo and wordmark for email, at one and two times size. CruxMail also has the emblem, and `sender-logo.svg`, the picture mail services show beside the sender's name |
 | `social/` | Square profile pictures |
 | `print/` | PDF files and large pictures |
-| `android/` | App icon with its themed version, and drawings for light and dark |
-| `ios/` | Asset catalogue with the app icon in light, dark and tinted |
+| `android/` | App icon with its themed version, and drawings for light and dark. CruxMail also has the alert icon and the opening screen |
+| `ios/` | Asset catalogue with the app icon in light, dark and tinted. CruxMail also has the one-colour emblem and the opening screen's background |
 
 Shared by both brands: `brand/` holds the colours and rules, and `source/` holds the shapes and the script that makes every file.
 
@@ -63,4 +63,4 @@ python3 source/build.py
 python3 source/check.py
 ```
 
-The rules for using the logo are in `brand/usage-rules.md`.
+The rules for using the logo are in `brand/usage-rules.md`. The word Mail is set in Montserrat, a free font under the SIL Open Font License.
